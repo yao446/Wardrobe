@@ -4,9 +4,11 @@ import android.app.Application
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
+import com.example.wardrobe.data.AppExecutors
 import com.example.wardrobe.data.DataViewModel
 import com.example.wardrobe.data.Event
 import com.example.wardrobe.data.LatestTask
+import com.example.wardrobe.data.ProfileStore
 import com.example.wardrobe.data.WardrobeStore
 import com.example.wardrobe.domain.PurchaseGroups
 import com.example.wardrobe.model.WardrobeItem
@@ -34,12 +36,23 @@ class MyViewModel(application: Application) : DataViewModel(application) {
     val page: LiveData<Page> = mutablePage
     private val mutableNotices = MutableLiveData<Event<Notice>>()
     val notices: LiveData<Event<Notice>> = mutableNotices
-    private var savingNickname = false
+    private val profileStore = ProfileStore(application)
+    private val mutableProfile = MutableLiveData<ProfileStore.Details>()
+    internal val profile: LiveData<ProfileStore.Details> = mutableProfile
+    private val saving = MutableLiveData(false)
+    internal val savingProfile: LiveData<Boolean> = saving
     private val gallerySeed = Random.nextInt()
     private var galleryStart = 0
     private var refreshing = false
 
     init {
+        AppExecutors.storage.execute {
+            val result = runCatching { profileStore.load() }
+            AppExecutors.main.execute {
+                mutableProfile.value = result.getOrDefault(ProfileStore.Details())
+                if (result.isFailure) mutableNotices.value = Event(Notice("头像或签名读取失败，可重新编辑资料"))
+            }
+        }
         mutablePage.addSource(updates) { snapshot ->
             refreshing = true
             task.submit({ overview(snapshot, gallerySeed) }) {
@@ -69,15 +82,30 @@ class MyViewModel(application: Application) : DataViewModel(application) {
         deleteDraft(requireNotNull(expected) { "草稿已变化，请重新确认" })
     }
 
-    fun rename(name: String) {
-        if (savingNickname) return
-        savingNickname = true
-        save("保存失败", nickname = true) { updatePreferences(nickname = name) }
+    fun rename(name: String) = saveProfile(name, null)
+
+    internal fun saveProfile(name: String, details: ProfileStore.Details?) {
+        if (saving.value == true) return
+        val nickname = name.trim()
+        if (nickname.isEmpty()) {
+            mutableNotices.value = Event(Notice("请输入昵称"))
+            return
+        }
+        val changed = details?.copy(signature = signatureText(details.signature))?.takeIf { it != profile.value }
+        saving.value = true
+        save("资料保存失败", nickname = true, details = changed) {
+            if (changed == null) updatePreferences(nickname = nickname)
+            else profileStore.save(changed) {
+                if (state.nickname != nickname) updatePreferences(nickname = nickname)
+            }
+        }
     }
 
-    private fun save(failure: String, nickname: Boolean = false, action: WardrobeStore.() -> Unit) {
+    private fun save(failure: String, nickname: Boolean = false, details: ProfileStore.Details? = null,
+        action: WardrobeStore.() -> Unit) {
         write(action) { result ->
-            if (nickname) savingNickname = false
+            if (nickname) saving.value = false
+            if (result.isSuccess && details != null) mutableProfile.value = details
             val error = result.exceptionOrNull()
             if (error != null) mutableNotices.value = Event(Notice("$failure：${error.message ?: "请重试"}"))
             else if (nickname) mutableNotices.value = Event(Notice(nicknameSaved = true))
@@ -87,6 +115,10 @@ class MyViewModel(application: Application) : DataViewModel(application) {
     override fun onCleared() { task.cancel(); super.onCleared() }
 
     internal companion object {
+        const val DEFAULT_NICKNAME = "我的衣橱"
+        fun nicknameText(value: String) = value.trim().ifEmpty { DEFAULT_NICKNAME }
+        fun signatureText(value: String) = value.trim().ifEmpty { ProfileStore.DEFAULT_SIGNATURE }
+
         fun overview(snapshot: WardrobeState, seed: Int): Page {
             val names = snapshot.wardrobes.associate { it.id to it.name }
             val todos = listOf("待入定", "待发货", "待收货", "待补尾款").associateWith { mutableListOf<Entry>() }

@@ -15,6 +15,16 @@ class MyViewModelTest {
 
     private fun overview(state: WardrobeState) = MyViewModel.overview(state, 17)
 
+    @Test fun profileDefaultsKeepTheOriginalWardrobeMotto() {
+        assertEquals("我的衣橱", MyViewModel.nicknameText("　 "))
+        assertEquals("每一件喜欢，都值得被好好记住。", MyViewModel.signatureText(" \n "))
+    }
+
+    @Test fun profileTextPreservesEmojiAndInternalSpacing() {
+        assertEquals("桃桃 🎀", MyViewModel.nicknameText(" 桃桃 🎀  "))
+        assertEquals("一件裙子  一个故事", MyViewModel.signatureText(" 一件裙子  一个故事 "))
+    }
+
     @Test fun emptyPageKeepsAllFourActionsAndNoPreviews() {
         val page = overview(WardrobeState())
         assertEquals(listOf("待入定", "待发货", "待收货", "待补尾款"), page.todos.keys.toList())

@@ -18,6 +18,8 @@ import android.graphics.Matrix
 import android.media.ExifInterface
 import android.net.Uri
 import android.util.LruCache
+import androidx.core.graphics.createBitmap
+import kotlin.math.roundToInt
 import android.widget.ImageView
 import java.io.File
 import java.io.FileOutputStream
@@ -240,6 +242,45 @@ class ImageStore(context: Context) {
                 if (it !== bitmap) bitmap.recycle()
             }
         } catch (error: Throwable) { bitmap.recycle(); throw error }
+    }
+
+    // Avatar sources are temporary. The editor only receives the cropped bitmap.
+    internal fun loadAvatarPreview(uri: Uri): Bitmap {
+        val cache = appContext.cacheDir
+        if (!cache.isDirectory && !cache.mkdirs() && !cache.isDirectory) throw IOException("无法创建头像缓存")
+        val temp = File.createTempFile("avatar-", ".tmp", cache)
+        try {
+            val input = appContext.contentResolver.openInputStream(uri) ?: throw IOException("无法读取所选照片")
+            input.use { source -> temp.outputStream().use { source.copyTo(it) } }
+            return decode(temp)
+        } catch (error: OutOfMemoryError) {
+            throw IOException("图片处理内存不足，请稍后重试", error)
+        } finally {
+            temp.delete()
+        }
+    }
+
+    internal fun cropAvatar(image: Bitmap, quarterTurns: Int, rect: ImageCropGeometry.Rect): Bitmap {
+        val turns = ((quarterTurns % 4) + 4) % 4
+        val width = if (turns % 2 == 0) image.width else image.height
+        val height = if (turns % 2 == 0) image.height else image.width
+        val selection = ImageCropGeometry.fitAspect(rect, 1f, width, height)
+        val side = minOf(selection.width * width, selection.height * height)
+        val edge = side.roundToInt().coerceIn(1, 512)
+        return try {
+            val result = createBitmap(edge, edge)
+            result.density = image.density
+            // Apply the preview's rotation around the image centre directly to the small output.
+            val canvas = Canvas(result)
+            canvas.translate(edge / 2f, edge / 2f)
+            canvas.scale(edge / side, edge / side)
+            canvas.translate((0.5f - selection.centerX) * width, (0.5f - selection.centerY) * height)
+            canvas.rotate(turns * 90f)
+            canvas.drawBitmap(image, -image.width / 2f, -image.height / 2f, Paint(Paint.FILTER_BITMAP_FLAG))
+            result
+        } catch (error: OutOfMemoryError) {
+            throw IOException("图片处理内存不足，请稍后重试", error)
+        }
     }
 
     fun loadCropPreview(name: String): Bitmap = try {

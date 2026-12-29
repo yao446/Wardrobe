@@ -34,7 +34,6 @@ class MyFragment : Fragment(R.layout.fragment_my) {
     private val pink = WardrobeUi.accent
     private val model by lazy { ViewModelProvider(this)[MyViewModel::class.java] }
     private val images by lazy { ImageStore(requireContext()) }
-    private var nicknameDialog: AlertDialog? = null
     private var panelDialog: AlertDialog? = null
     private var deleteDialog: AlertDialog? = null
     private val photos = mutableListOf<ImageView>()
@@ -47,8 +46,14 @@ class MyFragment : Fragment(R.layout.fragment_my) {
         view.findViewById<View>(R.id.my_header).background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
             intArrayOf(WardrobeUi.soft, requireContext().getColor(R.color.wardrobe_background)))
         val editProfile = view.findViewById<View>(R.id.my_edit_profile)
-        editProfile.setOnClickListener {
-            model.page.value?.let { page -> editNickname(page.nickname) }
+        val avatar = view.findViewById<ImageView>(R.id.my_avatar)
+        val signature = view.findViewById<TextView>(R.id.my_signature)
+        avatar.contentDescription = "头像，编辑资料"
+        avatar.setOnClickListener { openProfileEditor() }
+        editProfile.setOnClickListener { openProfileEditor() }
+        model.profile.observe(viewLifecycleOwner) { details ->
+            avatar.showProfileAvatar(details.avatar)
+            signature.text = MyViewModel.signatureText(details.signature)
         }
         view.findViewById<View>(R.id.my_about).setOnClickListener { showAbout() }
 
@@ -133,8 +138,8 @@ class MyFragment : Fragment(R.layout.fragment_my) {
         content.visibility = View.INVISIBLE
         model.page.observe(viewLifecycleOwner) { page ->
             content.visibility = View.VISIBLE
-            nickname.text = page.nickname.ifBlank { "我的衣橱" }
-            editProfile.contentDescription = "${nickname.text}，修改昵称"
+            nickname.text = MyViewModel.nicknameText(page.nickname)
+            editProfile.contentDescription = "${nickname.text}，编辑资料"
             wardrobes.text = countFormat.format(page.wardrobeCount)
             items.text = countFormat.format(page.itemCount)
             owned.text = countFormat.format(page.owned)
@@ -157,13 +162,16 @@ class MyFragment : Fragment(R.layout.fragment_my) {
         }
         model.notices.observe(viewLifecycleOwner) { event ->
             val notice = event.take() ?: return@observe
-            if (notice.nicknameSaved) nicknameDialog?.dismiss()
+            if (notice.nicknameSaved) {
+                val editor = childFragmentManager.findFragmentByTag(ProfileEditDialogFragment.TAG)
+                (editor as? ProfileEditDialogFragment)?.dismissAllowingStateLoss()
+                host.toast("资料已保存")
+            }
             notice.error?.let { host.toast(it); model.page.value?.let { page -> displayPreference(page.hidden) } }
         }
     }
 
     override fun onDestroyView() {
-        nicknameDialog?.dismiss(); nicknameDialog = null
         deleteDialog?.dismiss(); deleteDialog = null
         panelDialog?.dismiss(); panelDialog = null
         photos.forEach { images.clear(it) }
@@ -289,27 +297,13 @@ class MyFragment : Fragment(R.layout.fragment_my) {
         }
     }
 
-    private fun editNickname(currentName: String) {
-        val input = EditText(requireContext()).apply {
-            WardrobeUi.styleInput(this)
-            setText(currentName); hint = "给你的衣橱起个名字"; isSingleLine = true; setSelection(text.length)
+    private fun openProfileEditor() {
+        val manager = childFragmentManager
+        if (!manager.isStateSaved && manager.findFragmentByTag(ProfileEditDialogFragment.TAG) == null) {
+            ProfileEditDialogFragment().showNow(manager, ProfileEditDialogFragment.TAG)
         }
-        val wrapper = LinearLayout(requireContext()).apply {
-            setPadding(dp(24), dp(8), dp(24), 0); addView(input, LinearLayout.LayoutParams(-1, -2))
-        }
-        val dialog = MaterialAlertDialogBuilder(requireContext()).setTitle("修改昵称").setView(wrapper)
-            .setNegativeButton("取消", null).setPositiveButton("保存", null).create()
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val name = input.text.toString().trim()
-                if (name.isEmpty()) { input.error = "请输入昵称"; return@setOnClickListener }
-                model.rename(name)
-            }
-        }
-        nicknameDialog = dialog
-        dialog.setOnDismissListener { if (nicknameDialog === dialog) nicknameDialog = null }
-        dialog.show()
     }
+
     private fun line(parent: LinearLayout): LinearLayout = LinearLayout(requireContext()).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
         parent.addView(this, LinearLayout.LayoutParams(-1, -2))

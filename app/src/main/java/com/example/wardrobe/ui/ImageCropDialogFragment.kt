@@ -4,7 +4,9 @@ import android.app.Dialog
 import android.content.Context
 import android.graphics.*
 import android.graphics.drawable.ColorDrawable
+import android.net.Uri
 import android.os.Bundle
+import androidx.core.net.toUri
 import android.os.Handler
 import android.os.Looper
 import android.view.*
@@ -23,10 +25,23 @@ import kotlin.math.min
 class ImageCropDialogFragment : DialogFragment() {
     companion object {
         const val RESULT_KEY = "wardrobe_crop_result"
+        internal const val AVATAR_RESULT_KEY = "wardrobe_avatar_crop_result"
+        internal fun forAvatar(uri: Uri?) = ImageCropDialogFragment().apply {
+            arguments = Bundle().apply {
+                putBoolean("avatar", true)
+                putString("source", uri?.toString())
+            }
+        }
         fun newInstance(source: String) = ImageCropDialogFragment().apply {
             arguments = Bundle().apply { putString("source", source) }
         }
     }
+    // Shared with the profile editor. Never parcel full bitmaps through fragment arguments.
+    internal class AvatarDraft : ViewModel() {
+        var camera: Bitmap? = null
+        var cropped: Bitmap? = null
+    }
+    private val avatarDraft by lazy { ViewModelProvider(requireParentFragment())[AvatarDraft::class.java] }
     private lateinit var state: CropState
     private var ui: Ui? = null
     private data class Ui(val crop: CropView, val save: Button, val rotate: Button, val reset: Button,
@@ -39,14 +54,23 @@ class ImageCropDialogFragment : DialogFragment() {
             state.initialized = true
             state.source = savedInstanceState?.getString("source") ?: requireArguments().getString("source").orEmpty()
             state.turns = ((savedInstanceState?.getInt("turns") ?: 0) % 4 + 4) % 4
-            state.ratio = savedInstanceState?.getFloat("ratio")?.takeIf { it.isFinite() && it >= 0f } ?: 0f
+            state.avatarMode = requireArguments().getBoolean("avatar")
+            state.ratio = if (state.avatarMode) 1f else
+                savedInstanceState?.getFloat("ratio")?.takeIf { it.isFinite() && it >= 0f } ?: 0f
             savedInstanceState?.getFloatArray("rect")?.takeIf { it.size == 4 }?.let {
                 state.rect = Geometry.constrained(Geometry.Rect(it[0], it[1], it[2], it[3]))
             }
-            state.result = savedInstanceState?.getString("result")
-            state.delivered = savedInstanceState?.getBoolean("delivered") ?: false
+            if (!state.avatarMode) {
+                state.result = savedInstanceState?.getString("result")
+                state.delivered = savedInstanceState?.getBoolean("delivered") ?: false
+            }
         }
-        if (state.bitmap == null && state.result == null) state.load(requireContext().applicationContext)
+        if (state.bitmap == null && !state.finished) {
+            if (state.avatarMode && state.source.isBlank()) {
+                state.attachCamera(avatarDraft.camera)
+                avatarDraft.camera = null
+            } else state.load(requireContext().applicationContext)
+        }
         isCancelable = !state.busy
     }
 
@@ -64,8 +88,8 @@ class ImageCropDialogFragment : DialogFragment() {
         val top = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
         val heading = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         top.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
-        WardrobeUi.header(heading, "裁剪图片", onBack = ::requestClose)
-        val save = button("保存", "primary").apply {
+        WardrobeUi.header(heading, if (state.avatarMode) "裁剪头像" else "裁剪图片", onBack = ::requestClose)
+        val save = button(if (state.avatarMode) "完成" else "保存", "primary").apply {
             WardrobeUi.buttonIcon(this, R.drawable.ic_save)
             setOnClickListener { state.save(context.applicationContext) }
         }
@@ -79,7 +103,7 @@ class ImageCropDialogFragment : DialogFragment() {
         root.addView(progress, LinearLayout.LayoutParams(dp(24), dp(24)).apply {
             gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = dp(6)
         })
-        val crop = CropView(context).apply {
+        val crop = CropView(context, state.avatarMode).apply {
             onCropChanged = { state.rect = it }
             contentDescription = "裁剪区域：拖动框内移动，拖动四角调整，双指缩放裁剪框"
         }
@@ -90,7 +114,7 @@ class ImageCropDialogFragment : DialogFragment() {
         }
         root.addView(retry, LinearLayout.LayoutParams(-1, -2))
         val ratiosRow = LinearLayout(context)
-        val ratios = listOf("自由" to 0f, "1:1" to 1f, "3:4" to 0.75f, "4:3" to (4f / 3f)).map { (label, value) ->
+        val ratios = if (state.avatarMode) emptyList() else listOf("自由" to 0f, "1:1" to 1f, "3:4" to 0.75f, "4:3" to (4f / 3f)).map { (label, value) ->
             val control = button(label).apply {
                 WardrobeUi.styleSelection(this)
                 textSize = 13f
@@ -98,7 +122,7 @@ class ImageCropDialogFragment : DialogFragment() {
             }
             ratiosRow.addView(control, weighted()); value to control
         }
-        root.addView(ratiosRow, LinearLayout.LayoutParams(-1, -2))
+        if (!state.avatarMode) root.addView(ratiosRow, LinearLayout.LayoutParams(-1, -2))
         val actions = LinearLayout(context)
         val rotate = button("顺时针 90°").apply { setOnClickListener { state.rotate() } }
         val reset = button("重置").apply { setOnClickListener { state.reset() } }
@@ -132,17 +156,21 @@ class ImageCropDialogFragment : DialogFragment() {
 
     private fun render() {
         val views = ui ?: return
-        val editable = !state.busy && state.bitmap != null && state.result == null
+        val editable = !state.busy && state.bitmap != null && !state.finished
         isCancelable = !state.busy
         views.crop.bind(state.bitmap, state.turns, state.rect, state.ratio)
         views.crop.isEnabled = editable; views.save.isEnabled = editable
         views.rotate.isEnabled = editable; views.reset.isEnabled = editable
         views.progress.visibility = if (state.busy) View.VISIBLE else View.GONE
-        views.retry.visibility = if (!state.busy && state.bitmap == null && state.result == null) View.VISIBLE else View.GONE
+        val canRetry = !state.busy && state.bitmap == null && !state.finished &&
+            (!state.avatarMode || state.source.isNotBlank())
+        views.retry.visibility = if (canRetry) View.VISIBLE else View.GONE
         views.hint.text = when {
+            state.saving && state.avatarMode -> "正在生成头像，请稍候…"
             state.saving -> "正在保存裁剪结果，请稍候…"
             state.loading -> "正在加载图片，请稍候…"
             state.error != null -> state.error
+            state.avatarMode -> "拖动圆内移动头像区域，拖动四角或双指缩放。"
             else -> "拖动框内移动，拖动四角调整，双指缩放裁剪框。"
         }
         views.ratios.forEach { (value, control) ->
@@ -153,12 +181,19 @@ class ImageCropDialogFragment : DialogFragment() {
         }
     }
     private fun deliverResult() {
-        val name = state.result ?: return
+        if (!state.finished) return
         if (!isResumed || !isAdded || parentFragmentManager.isStateSaved) return
         val manager = parentFragmentManager
         if (!state.delivered) {
             state.delivered = true
-            manager.setFragmentResult(RESULT_KEY, Bundle().apply { putString("source", state.source); putString("name", name) })
+            if (state.avatarMode) {
+                avatarDraft.cropped = state.avatarResult
+                manager.setFragmentResult(AVATAR_RESULT_KEY, Bundle.EMPTY)
+            } else {
+                manager.setFragmentResult(RESULT_KEY, Bundle().apply {
+                    putString("source", state.source); putString("name", state.result)
+                })
+            }
         }
         if (isAdded && !manager.isStateSaved) dismiss()
     }
@@ -176,6 +211,9 @@ class ImageCropDialogFragment : DialogFragment() {
     class CropState : ViewModel() {
         var initialized = false
         var source = ""
+        var avatarMode = false
+        var avatarResult: Bitmap? = null
+        val finished get() = result != null || avatarResult != null
         var turns = 0
         var ratio = 0f
         var rect = Geometry.Rect()
@@ -192,17 +230,30 @@ class ImageCropDialogFragment : DialogFragment() {
         @Volatile private var cleared = false
         private fun changed() { changes.value = (changes.value ?: 0) + 1 }
 
+        fun attachCamera(image: Bitmap?) {
+            if (image == null || image.isRecycled) {
+                error = "拍照预览已失效，请返回重新拍照。"
+                return
+            }
+            bitmap = image
+            fitAspect()
+        }
+
         fun load(context: Context) {
-            if (busy || bitmap != null || result != null || cleared) return
+            if (busy || bitmap != null || finished || cleared) return
             if (source.isBlank()) { error = "未找到需要裁剪的图片。"; changed(); return }
             loading = true; error = null; changed()
             val original = source
             executor.execute {
                 try {
-                    val loaded = ImageStore(context.applicationContext).loadCropPreview(original)
+                    val store = ImageStore(context.applicationContext)
+                    val loaded = if (avatarMode) store.loadAvatarPreview(original.toUri()) else store.loadCropPreview(original)
                     main.post {
-                        if (!cleared) { bitmap = loaded; loading = false; error = null; changed() }
-                        else loaded.recycle()
+                        if (!cleared) {
+                            bitmap = loaded
+                            if (avatarMode) fitAspect()
+                            loading = false; error = null; changed()
+                        } else loaded.recycle()
                     }
                 } catch (exception: Exception) {
                     main.post { if (!cleared) { loading = false; error = "图片加载失败：" + (exception.message ?: "请重试"); changed() } }
@@ -210,35 +261,40 @@ class ImageCropDialogFragment : DialogFragment() {
             }
         }
         fun save(context: Context) {
-            if (busy || bitmap == null || result != null || cleared) return
+            val image = bitmap ?: return
+            if (busy || finished || cleared) return
             saving = true; error = null; changed()
             val original = source
             val rotation = turns
             val selection = Geometry.constrained(rect)
             executor.execute {
                 try {
-                    val name = ImageStore(context.applicationContext).cropImage(original, rotation, selection)
-                    main.post { if (!cleared) { result = name; saving = false; changed() } }
+                    val store = ImageStore(context.applicationContext)
+                    val avatar = if (avatarMode) store.cropAvatar(image, rotation, selection) else null
+                    val name = if (avatarMode) null else store.cropImage(original, rotation, selection)
+                    main.post { if (!cleared) { avatarResult = avatar; result = name; saving = false; changed() } }
                 } catch (exception: Exception) {
                     main.post { if (!cleared) { saving = false; error = "裁剪保存失败：" + (exception.message ?: "请重试"); changed() } }
                 }
             }
         }
         fun setAspect(value: Float) {
-            if (busy || bitmap == null || result != null || ratio == value) return
+            if (avatarMode || busy || bitmap == null || finished || ratio == value) return
             ratio = value
             if (ratio > 0f) { rect = Geometry.Rect(); fitAspect() }
             error = null; changed()
         }
         fun rotate() {
-            if (busy || bitmap == null || result != null) return
+            if (busy || bitmap == null || finished) return
             rect = Geometry.rotateClockwise(rect); turns = (turns + 1) % 4
             if (ratio > 0f) ratio = 1f / ratio
             error = null; changed()
         }
         fun reset() {
-            if (busy || bitmap == null || result != null) return
-            turns = 0; ratio = 0f; rect = Geometry.Rect(); error = null; changed()
+            if (busy || bitmap == null || finished) return
+            turns = 0; ratio = if (avatarMode) 1f else 0f; rect = Geometry.Rect()
+            if (avatarMode) fitAspect()
+            error = null; changed()
         }
         private fun fitAspect() {
             val image = bitmap ?: return
@@ -250,7 +306,7 @@ class ImageCropDialogFragment : DialogFragment() {
         override fun onCleared() { cleared = true; executor.shutdown(); bitmap = null; super.onCleared() }
     }
 
-    private class CropView(context: Context) : View(context) {
+    private class CropView(context: Context, private val avatarMode: Boolean) : View(context) {
         var onCropChanged: ((Geometry.Rect) -> Unit)? = null
         private var image: Bitmap? = null
         private var turns = 0
@@ -303,17 +359,18 @@ class ImageCropDialogFragment : DialogFragment() {
             canvas.drawBitmap(bitmap, -bitmap.width / 2f, -bitmap.height / 2f, paint); canvas.restore()
             val selected = selection()
             val mask = Path().apply {
-                fillType = Path.FillType.EVEN_ODD; addRect(bounds, Path.Direction.CW); addRect(selected, Path.Direction.CW)
+                fillType = Path.FillType.EVEN_ODD; addRect(bounds, Path.Direction.CW)
+                if (avatarMode) addOval(selected, Path.Direction.CW) else addRect(selected, Path.Direction.CW)
             }
             paint.color = 0x77000000; canvas.drawPath(mask, paint)
             paint.color = 0x99FFFFFF.toInt(); paint.strokeWidth = density
-            for (i in 1..2) {
+            if (!avatarMode) for (i in 1..2) {
                 val x = selected.left + selected.width() * i / 3f; val y = selected.top + selected.height() * i / 3f
                 canvas.drawLine(x, selected.top, x, selected.bottom, paint)
                 canvas.drawLine(selected.left, y, selected.right, y, paint)
             }
             paint.style = Paint.Style.STROKE; paint.color = WardrobeUi.accent; paint.strokeWidth = 2f * density
-            canvas.drawRect(selected, paint)
+            if (avatarMode) canvas.drawOval(selected, paint) else canvas.drawRect(selected, paint)
             handles(selected).forEach { (_, point) ->
                 paint.style = Paint.Style.FILL; paint.color = Color.WHITE; canvas.drawCircle(point.x, point.y, 6f * density, paint)
                 paint.style = Paint.Style.STROKE; paint.color = WardrobeUi.accent; canvas.drawCircle(point.x, point.y, 6f * density, paint)

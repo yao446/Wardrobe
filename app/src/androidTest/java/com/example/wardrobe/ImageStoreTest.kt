@@ -3,13 +3,17 @@ package com.example.wardrobe
 import android.content.Context
 import android.content.ContextWrapper
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.os.Looper
 import android.widget.ImageView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.wardrobe.data.AppExecutors
 import com.example.wardrobe.data.ImageStore
+import com.example.wardrobe.data.ProfileStore
+import com.example.wardrobe.domain.ImageCropGeometry
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -89,6 +93,94 @@ class ImageStoreTest {
         val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
         while (!done() && System.nanoTime() < deadline) Thread.sleep(20)
         assertTrue("未观察到后台缓存写入或淘汰", done())
+    }
+
+    @Test fun avatarAndSignatureSurviveReopeningAndCanBeReset() {
+        val store = ProfileStore(isolatedContext())
+        assertEquals(ProfileStore.Details("每一件喜欢，都值得被好好记住。"), store.load())
+        val avatar = Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888)
+        avatar.eraseColor(Color.MAGENTA)
+        avatar.setPixel(5, 7, Color.TRANSPARENT)
+        val signature = "春日衣橱 🌸"
+        var saves = 0
+        store.save(ProfileStore.Details(signature, avatar)) { saves++ }
+        assertEquals(1, saves)
+        val reopened = ProfileStore(isolatedContext()).load()
+        assertEquals(signature, reopened.signature)
+        val saved = requireNotNull(reopened.avatar)
+        assertEquals(48, saved.width)
+        assertEquals(Color.TRANSPARENT, saved.getPixel(5, 7))
+        assertEquals(Color.MAGENTA, saved.getPixel(7, 5))
+        assertFalse(avatar.isRecycled)
+        store.save(ProfileStore.Details())
+        assertEquals(ProfileStore.Details(), ProfileStore(isolatedContext()).load())
+        assertFalse(File(root, "files/wardrobe_images").exists())
+    }
+
+    @Test fun nicknameFailureRestoresTheOldProfileWithoutChangingCollectionPhotos() {
+        val images = ImageStore(isolatedContext())
+        val name = capture(images)
+        val original = images.file(name)!!.readBytes()
+        val store = ProfileStore(isolatedContext())
+        val avatar = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) }
+        store.save(ProfileStore.Details("原签名", avatar))
+        val failure = IOException("模拟昵称写入失败")
+        val error = runCatching { store.save(ProfileStore.Details("新签名")) { throw failure } }
+        assertSame(failure, error.exceptionOrNull())
+        val restored = ProfileStore(isolatedContext()).load()
+        assertEquals("原签名", restored.signature)
+        assertEquals(Color.RED, restored.avatar!!.getPixel(8, 8))
+        assertArrayEquals(original, images.file(name)!!.readBytes())
+        assertEquals(listOf(name), File(root, "files/wardrobe_images").list()!!.toList())
+    }
+
+    @Test fun invalidAvatarDoesNotPublishNicknameAndDamagedProfileIsRejected() {
+        val store = ProfileStore(isolatedContext())
+        val previous = ProfileStore.Details("原签名")
+        store.save(previous)
+        val large = Bitmap.createBitmap(513, 513, Bitmap.Config.ARGB_8888)
+        try {
+            val failure = runCatching { store.save(ProfileStore.Details("新签名", large)) { fail("不应提交昵称") } }
+            assertTrue(failure.exceptionOrNull() is IOException)
+            assertEquals(previous, store.load())
+        } finally { large.recycle() }
+        val file = File(root, "files/wardrobe_profile.bin")
+        file.writeBytes(byteArrayOf(1, 0, 0, 1, 7))
+        assertTrue(runCatching { store.load() }.exceptionOrNull() is IOException)
+        RandomAccessFile(file, "rw").use { it.setLength(4L * 1024 * 1024 + 1) }
+        assertTrue(runCatching { store.load() }.exceptionOrNull() is IOException)
+    }
+
+    @Test fun avatarCropUsesCoordinatesAfterClockwiseRotation() {
+        val image = Bitmap.createBitmap(128, 64, Bitmap.Config.ARGB_8888)
+        image.eraseColor(Color.BLUE)
+        val canvas = Canvas(image)
+        val paint = Paint().apply { color = Color.RED }
+        canvas.drawRect(0f, 0f, 64f, 32f, paint)
+        paint.color = Color.YELLOW
+        canvas.drawRect(0f, 32f, 64f, 64f, paint)
+        val topHalf = ImageCropGeometry.Rect(0f, 0f, 1f, 0.5f)
+        val avatar = ImageStore(isolatedContext()).cropAvatar(image, 1, topHalf)
+        assertEquals(64, avatar.width)
+        assertEquals(64, avatar.height)
+        assertEquals(Color.YELLOW, avatar.getPixel(16, 32))
+        assertEquals(Color.RED, avatar.getPixel(48, 32))
+        assertFalse(image.isRecycled)
+        assertEquals(Color.BLUE, image.getPixel(96, 32))
+    }
+
+    @Test fun avatarCropCapsTheSquareAndKeepsTheOriginal() {
+        val image = Bitmap.createBitmap(1024, 640, Bitmap.Config.ARGB_8888)
+        try {
+            image.eraseColor(Color.GREEN)
+            val avatar = ImageStore(isolatedContext()).cropAvatar(image, 0, ImageCropGeometry.Rect())
+            assertEquals(512, avatar.width)
+            assertEquals(512, avatar.height)
+            assertEquals(Color.GREEN, avatar.getPixel(256, 256))
+            assertFalse(image.isRecycled)
+            assertFalse(File(root, "files/wardrobe_images").exists())
+            avatar.recycle()
+        } finally { image.recycle() }
     }
 
     @Test fun captureAndThumbnailPreserveTheOriginalAndFullPreview() {
