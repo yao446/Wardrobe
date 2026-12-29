@@ -200,7 +200,9 @@ internal class SceneArt(val skin: Int) {
             floatArrayOf(0f, 0.36f, 0.56f, 1f), Shader.TileMode.CLAMP)))
         if (left) drawRect(173f, 0f, 180f, 560f, across(173f, 180f, shade.alpha(0), shade.alpha(77)))
         else drawRect(0f, 0f, 7f, 560f, across(0f, 7f, shade.alpha(67), shade.alpha(0)))
-        translate(if (left) 169f else 11f, 0f)
+    }
+
+    fun handle(canvas: Canvas) = canvas.withSave {
         castShadow(2f, 286f, 8f, 36f, 98)
         for (y in 257..305 step 48) {
             drawCircle(0f, y.toFloat(), 4.5f, down(y - 4f, y + 4f, gold, brass, bronze))

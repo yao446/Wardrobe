@@ -67,6 +67,13 @@ internal class WardrobeSceneView(context: Context, attrs: AttributeSet? = null) 
     private val content = layer { drawContents(it) }
     private val leftDoor = layer { art.door(it, true) }
     private val rightDoor = layer { art.door(it, false) }
+    private val doorTransform = FloatArray(9)
+    private val handlePoints = FloatArray(4)
+    private val handles = layer { canvas ->
+        val inset = 11f * unit
+        drawHandle(canvas, leftDoor, leftDoor.width - inset)
+        drawHandle(canvas, rightDoor, inset)
+    }
     private val images = SceneImages(context) { content.invalidate() }
 
     private fun control(label: Int, side: Int, action: () -> Unit): TextView {
@@ -115,7 +122,10 @@ internal class WardrobeSceneView(context: Context, attrs: AttributeSet? = null) 
         rightDoor.layout(width / 2, 0, width, height)
         leftDoor.pivotX = 0f; rightDoor.pivotX = rightDoor.width.toFloat()
         leftDoor.pivotY = height / 2f; rightDoor.pivotY = height / 2f
-        leftDoor.cameraDistance = width * 6f; rightDoor.cameraDistance = width * 6f
+        // View normalizes camera distance by densityDpi. Keep the same perspective across screens.
+        val distance = width * 6f * resources.displayMetrics.density
+        leftDoor.cameraDistance = distance; rightDoor.cameraDistance = distance
+        alignDoors()
     }
 
     fun restore(isOpen: Boolean, theme: Int, choices: Map<Zone, String>) {
@@ -130,14 +140,40 @@ internal class WardrobeSceneView(context: Context, attrs: AttributeSet? = null) 
         if (skin == index) return
         skin = index
         art = SceneArt(skin)
-        interior.invalidate(); leftDoor.invalidate(); rightDoor.invalidate(); content.invalidate()
+        interior.invalidate(); leftDoor.invalidate(); rightDoor.invalidate(); handles.invalidate(); content.invalidate()
     }
 
     private fun setDoorProgress(value: Float) {
         progress = value
         leftDoor.rotationY = -86f * value
         rightDoor.rotationY = 86f * value
+        alignDoors()
         content.alpha = (value * 2.5f).coerceAtMost(1f)
+    }
+
+    private fun alignDoors() {
+        // The left hinge is at x=0. Remove the existing scale from the perspective term,
+        // then cancel the magnification at the free edges so neither leaf crosses the seam.
+        leftDoor.matrix.getValues(doorTransform)
+        val depth = abs(doorTransform[Matrix.MPERSP_0]) / leftDoor.scaleX
+        val scale = 1f / (1f + depth * maxOf(leftDoor.width, rightDoor.width))
+        leftDoor.scaleX = scale
+        rightDoor.scaleX = scale
+        handles.invalidate()
+    }
+
+    private fun drawHandle(canvas: Canvas, door: View, x: Float) {
+        if (door.height == 0 || unit == 0f) return
+        // Project the mounting line, keeping the round grip's width even when viewed edge-on.
+        val points = handlePoints
+        points[0] = x; points[1] = 0f
+        points[2] = x; points[3] = door.height.toFloat()
+        door.matrix.mapPoints(points)
+        canvas.withSave {
+            translate((door.left + points[0]) / unit, (door.top + points[1]) / unit)
+            scale(1f, (points[3] - points[1]) / door.height)
+            art.handle(canvas)
+        }
     }
 
     private fun updateDoorLabel() {
