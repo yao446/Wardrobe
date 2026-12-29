@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">云裳衣橱</string>
+    <string name="nav_wardrobes">衣柜</string>
+    <string name="nav_new">新建</string>
+    <string name="nav_my">我的</string>
+    <string name="wardrobe_title">我的衣橱</string>
+    <string name="wardrobe_subtitle">把每一份心动，好好收藏。</string>
+    <string name="search_hint">搜索名称、店铺、形制、尺码</string>
+    <string name="add_wardrobe">＋ 新建衣柜</string>
+    <string name="add_item">＋ 记录物品</string>
+    <string name="empty_wardrobe">这里还空着，留给下一份心动</string>
+    <string name="empty_hint">创建衣柜，开始收藏你的衣服与小物</string>
+    <string name="photo_description">收藏照片</string>
+    <string name="sort_hint">自定义排序下长按卡片可拖拽</string>
+    <string name="nav_plan">定尾计划</string>
+    <string name="nav_scene">实景</string>
+    <string name="scene_sources">选来源</string>
+    <string name="scene_outfit">试搭</string>
+    <string name="scene_open">开门</string>
+    <string name="scene_close">关门</string>
+    <string name="scene_skin">换肤</string>
+    <string name="scene_pick">%1$s　›</string>
+    <string name="scene_piece">%1$s%2$s\n%3$s　%4$s</string>
+</resources>

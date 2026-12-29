@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:paddingStart="10dp" android:paddingEnd="10dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:paddingTop="6dp" android:paddingBottom="6dp">
+        <Button style="?android:attr/buttonBarButtonStyle" android:id="@+id/scene_main" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1"
+            android:text="@string/nav_wardrobes"/>
+        <Button style="?android:attr/buttonBarButtonStyle" android:id="@+id/scene_sources" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="@string/scene_sources"/>
+        <Button style="?android:attr/buttonBarButtonStyle" android:id="@+id/scene_outfit" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="@string/scene_outfit"/>
+    </LinearLayout>
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:scrollbars="none" android:clipToPadding="false">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_horizontal" android:orientation="vertical" android:paddingBottom="12dp">
+            <com.example.wardrobe.ui.WardrobeSceneView android:id="@+id/scene_cabinet"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:elevation="3dp"/>
+            <TextView android:id="@+id/scene_tip" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="12dp" android:gravity="center"
+                android:textColor="@color/wardrobe_muted" android:textSize="12sp"/>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

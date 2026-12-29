@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:focusableInTouchMode="true"
+    android:theme="@style/WardrobeCreateSurface">
+    <View android:id="@+id/create_handle" android:layout_width="36dp" android:layout_height="4dp"
+        android:layout_gravity="center_horizontal" android:layout_marginTop="12dp"
+        android:importantForAccessibility="no" />
+    <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_weight="1" android:clipToPadding="false" android:scrollbars="none">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:paddingHorizontal="18dp" android:paddingBottom="4dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:minHeight="52dp" android:orientation="horizontal" android:gravity="center">
+                <ImageView android:id="@+id/create_title_icon" android:layout_width="18dp" android:layout_height="18dp"
+                    android:layout_marginEnd="6dp" android:src="@drawable/ic_add"
+                    android:contentDescription="@null" app:tint="#FF70A8" />
+                <TextView android:id="@+id/create_title" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:gravity="center"
+                    android:text="新建" android:textSize="17sp" android:textColor="#65505B"
+                    android:fontFamily="sans-serif-medium" android:paddingVertical="12dp" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/create_tabs" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="horizontal"
+                android:padding="3dp" android:layout_marginBottom="12dp">
+                <Button android:id="@+id/create_item_tab" android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:minHeight="48dp" android:text="新建商品" />
+                <Button android:id="@+id/create_wardrobe_tab" android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:minHeight="48dp" android:text="新建衣柜" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/create_item_panel" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="添加到" android:textColor="#AA8999"
+                    android:textSize="12sp" android:layout_marginBottom="2dp" />
+                <com.google.android.material.chip.ChipGroup android:id="@+id/create_wardrobes"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    app:chipSpacingHorizontal="4dp" app:chipSpacingVertical="0dp" app:singleLine="false" />
+                <TextView android:id="@+id/create_selected_name" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:textColor="#AA8999" android:visibility="gone"
+                    android:textSize="12sp" android:lineSpacingExtra="3dp" android:paddingTop="4dp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="选择方式" android:textColor="#AA8999" android:layout_marginTop="10dp"
+                    android:textSize="12sp" android:layout_marginBottom="6dp" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:baselineAligned="false">
+                    <LinearLayout android:id="@+id/create_normal" android:layout_width="0dp"
+                        android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="116dp"
+                        android:orientation="vertical" android:gravity="center" android:padding="12dp"
+                        android:layout_marginEnd="10dp" android:contentDescription="普通添加">
+                        <ImageView android:layout_width="28dp" android:layout_height="28dp"
+                            android:layout_marginBottom="8dp" android:src="@drawable/ic_add"
+                            app:tint="#FF70A8" android:contentDescription="@null" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
+                            android:text="普通添加" android:textColor="#65505B" android:textSize="14sp" android:fontFamily="sans-serif-medium" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
+                            android:layout_marginTop="4dp" android:text="一套一件，逐项填"
+                            android:textColor="#AA8999" android:textSize="11sp" />
+                    </LinearLayout>
+                    <LinearLayout android:id="@+id/create_recognition" android:layout_width="0dp"
+                        android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="116dp"
+                        android:orientation="vertical" android:gravity="center" android:padding="12dp"
+                        android:contentDescription="识图添加，AI 稍后接入">
+                        <ImageView android:layout_width="28dp" android:layout_height="28dp"
+                            android:layout_marginBottom="8dp" android:src="@drawable/ic_image_upload" android:contentDescription="@null" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
+                            android:text="识图添加" android:textColor="#65505B" android:textSize="14sp" android:fontFamily="sans-serif-medium" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
+                            android:layout_marginTop="4dp" android:text="选图后继续填写\nAI 稍后接入"
+                            android:textColor="#AA8999" android:textSize="11sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/create_wardrobe_panel" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <TextView android:id="@+id/create_form_title" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:visibility="gone"
+                    android:textColor="#AA8999" android:textSize="12sp" android:layout_marginBottom="10dp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="名称 *" android:labelFor="@id/create_name" android:textSize="12sp"
+                    android:textColor="#AA8999" android:layout_marginBottom="5dp" />
+                <EditText android:id="@+id/create_name" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:hint="如：四季 · 齐胸柜"
+                    android:inputType="textCapSentences" android:singleLine="true"
+                    android:importantForAutofill="no" android:imeOptions="actionNext" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="所属类型 *  选一个" android:textSize="12sp" android:textColor="#AA8999"
+                    android:layout_marginTop="10dp" android:layout_marginBottom="2dp" />
+                <com.google.android.material.chip.ChipGroup android:id="@+id/create_categories"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    app:chipSpacingHorizontal="4dp" app:chipSpacingVertical="0dp" app:singleLine="false" />
+                <TextView android:id="@+id/create_category_value" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:textSize="12sp" android:visibility="gone"
+                    android:textColor="#AA8999" android:paddingTop="4dp" android:accessibilityLiveRegion="polite" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="备注  选填" android:labelFor="@id/create_description" android:textSize="12sp"
+                    android:textColor="#AA8999" android:layout_marginTop="10dp" android:layout_marginBottom="5dp" />
+                <EditText android:id="@+id/create_description" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:hint="比如：只放齐胸和诃子，换季整柜挪到床底收纳"
+                    android:inputType="textMultiLine" android:minLines="2" android:gravity="top|start"
+                    android:importantForAutofill="no" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:paddingHorizontal="18dp"
+        android:paddingTop="12dp" android:paddingBottom="16dp" android:baselineAligned="false">
+        <Button android:id="@+id/create_cancel" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:minWidth="64dp" android:layout_marginEnd="8dp" android:singleLine="true" android:text="取消" />
+        <Button android:id="@+id/create_save" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:singleLine="true" android:text="添加商品" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,113 @@
+<resources>
+    <style name="WardrobeButton" parent="Widget.Material3.Button">
+        <item name="android:minHeight">48dp</item><item name="android:minWidth">0dp</item>
+        <item name="android:textSize">14sp</item><item name="android:textAllCaps">false</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:paddingStart">18dp</item><item name="android:paddingEnd">18dp</item>
+        <item name="android:insetTop">0dp</item><item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">24dp</item><item name="backgroundTint">@color/wardrobe_primary</item>
+        <item name="android:textColor">@color/white</item><item name="iconTint">@color/white</item>
+        <item name="rippleColor">@android:color/transparent</item><item name="android:elevation">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="iconSize">18dp</item><item name="iconPadding">6dp</item><item name="iconGravity">textStart</item>
+    </style>
+    <style name="WardrobeButton.Secondary">
+        <item name="backgroundTint">@color/wardrobe_surface</item>
+        <item name="android:textColor">@color/wardrobe_primary</item><item name="iconTint">@color/wardrobe_primary</item>
+        <item name="strokeColor">@color/wardrobe_border</item><item name="strokeWidth">1dp</item>
+        <item name="rippleColor">@android:color/transparent</item>
+    </style>
+    <style name="WardrobeButton.Chip" parent="WardrobeButton.Secondary">
+        <item name="cornerRadius">24dp</item><item name="android:textSize">12sp</item>
+        <item name="android:insetTop">6dp</item><item name="android:insetBottom">6dp</item>
+        <item name="android:paddingStart">14dp</item><item name="android:paddingEnd">14dp</item>
+    </style>
+    <style name="WardrobeButton.Icon" parent="WardrobeButton.Secondary">
+        <item name="backgroundTint">@color/wardrobe_pink</item><item name="strokeWidth">0dp</item>
+        <item name="cornerRadius">24dp</item><item name="iconSize">22dp</item><item name="iconPadding">0dp</item>
+        <item name="android:paddingStart">10dp</item><item name="android:paddingEnd">10dp</item>
+        <item name="android:text"> </item>
+    </style>
+    <style name="WardrobeInput" parent="Widget.AppCompat.EditText">
+        <item name="android:minHeight">52dp</item><item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/wardrobe_text</item><item name="android:textColorHint">@color/wardrobe_muted</item>
+        <item name="android:paddingStart">14dp</item><item name="android:paddingEnd">14dp</item>
+    </style>
+    <style name="WardrobeDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog.Centered">
+        <item name="colorPrimary">@color/wardrobe_primary</item>
+        <item name="android:colorAccent">@color/wardrobe_primary</item>
+        <item name="colorSurface">#FFFFFF</item>
+        <item name="colorOnSurface">#65505B</item>
+        <item name="colorOnSurfaceVariant">#A58B97</item>
+        <item name="colorControlActivated">@color/wardrobe_primary</item>
+        <item name="colorControlHighlight">@android:color/transparent</item>
+        <item name="alertDialogStyle">@style/WardrobeDialogSurface</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/WardrobeDialogTitle</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/WardrobeDialogBody</item>
+        <item name="buttonBarButtonStyle">@style/WardrobeDialogButtonSecondary</item>
+        <item name="buttonBarPositiveButtonStyle">@style/WardrobeDialogButtonPrimary</item>
+        <item name="buttonBarNegativeButtonStyle">@style/WardrobeDialogButtonSecondary</item>
+        <item name="buttonBarNeutralButtonStyle">@style/WardrobeDialogButtonNeutral</item>
+        <item name="dialogPreferredPadding">20dp</item>
+    </style>
+    <style name="WardrobeDialogSurface" parent="MaterialAlertDialog.Material3">
+        <item name="backgroundTint">#FFFFFF</item>
+        <item name="shapeAppearanceOverlay">@style/WardrobeDialogShape</item>
+        <item name="backgroundInsetStart">24dp</item><item name="backgroundInsetEnd">24dp</item>
+    </style>
+    <style name="WardrobeDialogShape" parent="">
+        <item name="cornerFamily">rounded</item><item name="cornerSize">24dp</item>
+    </style>
+    <style name="WardrobeDialogTitle" parent="MaterialAlertDialog.Material3.Title.Text.CenterStacked">
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">#65505B</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:singleLine">false</item><item name="android:maxLines">3</item>
+    </style>
+    <style name="WardrobeDialogBody" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:textSize">14sp</item><item name="android:textColor">#8E7984</item>
+        <item name="android:lineSpacingExtra">3dp</item>
+    </style>
+    <style name="WardrobeDialogButtonSecondary" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:minHeight">40dp</item><item name="android:minWidth">64dp</item>
+        <item name="android:textSize">13sp</item><item name="android:textAllCaps">false</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:paddingStart">14dp</item><item name="android:paddingEnd">14dp</item>
+        <item name="android:paddingTop">6dp</item><item name="android:paddingBottom">6dp</item>
+        <item name="android:insetTop">0dp</item><item name="android:insetBottom">0dp</item>
+        <item name="android:layout_marginStart">8dp</item><item name="android:layout_marginLeft">8dp</item>
+        <item name="cornerRadius">14dp</item>
+        <item name="backgroundTint">#FFFFFF</item>
+        <item name="android:textColor">@color/wardrobe_primary</item><item name="iconTint">@color/wardrobe_primary</item>
+        <item name="strokeColor">@color/wardrobe_border</item><item name="strokeWidth">1dp</item>
+        <item name="rippleColor">@android:color/transparent</item>
+        <item name="android:elevation">0dp</item><item name="elevation">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+    <style name="WardrobeDialogButtonPrimary" parent="WardrobeDialogButtonSecondary">
+        <item name="backgroundTint">@null</item>
+        <item name="android:background">@drawable/bg_dialog_primary_button</item>
+        <item name="android:elevation">2dp</item><item name="elevation">2dp</item>
+        <item name="android:textColor">#FFFFFF</item><item name="iconTint">#FFFFFF</item>
+        <item name="strokeWidth">0dp</item><item name="rippleColor">@android:color/transparent</item>
+    </style>
+    <style name="WardrobeDialogButtonNeutral" parent="WardrobeDialogButtonSecondary">
+        <item name="android:minHeight">36dp</item>
+        <item name="backgroundTint">@android:color/transparent</item><item name="strokeWidth">0dp</item>
+        <item name="android:layout_marginStart">0dp</item><item name="android:layout_marginLeft">0dp</item>
+    </style>
+    <style name="WardrobeCreateSurface" parent="">
+        <item name="elevationOverlayEnabled">false</item>
+    </style>
+    <style name="WardrobeNavigationLabel" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">11sp</item><item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="WardrobePillShape" parent="">
+        <item name="cornerFamily">rounded</item><item name="cornerSize">50%</item>
+    </style>
+    <style name="WardrobeNavigationIndicator" parent="">
+        <item name="android:width">64dp</item><item name="android:height">34dp</item>
+        <item name="shapeAppearance">@style/WardrobePillShape</item>
+        <item name="android:color">@color/wardrobe_pink</item>
+    </style>
+</resources>

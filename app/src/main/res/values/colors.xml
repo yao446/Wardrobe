@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="wardrobe_background">#FFF9FB</color>
+    <color name="wardrobe_surface">#FFFFFF</color>
+    <color name="wardrobe_primary">#AD4F70</color>
+    <color name="wardrobe_highlight">#FF6EAA</color>
+    <color name="wardrobe_text">#49323F</color>
+    <color name="wardrobe_muted">#8E7984</color>
+    <color name="wardrobe_pink">#FFF0F4</color>
+    <color name="wardrobe_border">#F1DDE5</color>
+    <color name="wardrobe_danger">#AB465C</color>
+    <color name="wardrobe_header">#FBE6EE</color>
+</resources>

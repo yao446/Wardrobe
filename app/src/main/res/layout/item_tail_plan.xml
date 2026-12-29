@@ -1,0 +1,22 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/tail_plan_card" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <ImageView android:id="@+id/tail_plan_photo" android:layout_width="72dp" android:layout_height="96dp" android:scaleType="fitCenter" android:contentDescription="物品照片"/>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+            <TextView android:id="@+id/tail_plan_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/wardrobe_text" android:textSize="16sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end"/>
+            <TextView android:id="@+id/tail_plan_wardrobe" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="@color/wardrobe_muted" android:textSize="12sp" android:maxLines="1" android:ellipsize="end"/>
+            <TextView android:id="@+id/tail_plan_due" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textColor="@color/wardrobe_text" android:textSize="13sp"/>
+            <TextView android:id="@+id/tail_plan_status" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:paddingHorizontal="8dp" android:paddingVertical="3dp" android:textColor="@color/wardrobe_primary" android:textSize="11sp"/>
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:paddingEnd="8dp" android:orientation="vertical">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="已付定金" android:textColor="@color/wardrobe_muted" android:textSize="12sp"/>
+            <TextView android:id="@+id/tail_plan_deposit" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:textColor="@color/wardrobe_text" android:textSize="16sp"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/tail_plan_amount_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="待补尾款" android:textColor="@color/wardrobe_muted" android:textSize="12sp"/>
+            <TextView android:id="@+id/tail_plan_amount" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:textColor="@color/wardrobe_primary" android:textSize="16sp" android:textStyle="bold"/>
+        </LinearLayout>
+    </LinearLayout>
+    <Button android:id="@+id/tail_plan_edit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end" android:layout_marginTop="4dp" android:text="编辑计划" android:textAllCaps="false"/>
+</LinearLayout>

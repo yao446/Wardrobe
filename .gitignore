@@ -1,0 +1,55 @@
+# Android Studio
+*.iml
+/.idea/
+
+# Gradle
+.gradle/
+build/
+
+# Kotlin
+.kotlin/
+
+# Local configuration
+local.properties
+
+# Native build
+.externalNativeBuild/
+.cxx/
+
+# Android Studio captures
+captures/
+
+# Build outputs
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Logs
+*.log
+hs_err_pid*
+replay_pid*
+
+# Signing keys
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Local backups and private data
+/backups/
+
+# Local project records
+/project.md

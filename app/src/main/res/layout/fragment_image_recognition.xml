@@ -1,0 +1,40 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/wardrobe_background">
+    <LinearLayout android:id="@+id/recognition_header" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="16dp" android:paddingTop="8dp"/>
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true" android:clipToPadding="false">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+            <FrameLayout android:id="@+id/recognition_photo_frame" android:layout_width="match_parent" android:layout_height="220dp">
+                <ImageView android:id="@+id/recognition_photo" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="收藏照片"/>
+                <TextView android:id="@+id/recognition_photo_placeholder" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="添加一张照片\n从相册选择，或拍照记录" android:textSize="15sp" android:textColor="@color/wardrobe_muted" android:lineSpacingExtra="8dp"/>
+            </FrameLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp">
+                <Button android:id="@+id/recognition_choose_photo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="8dp" android:text="选择照片"/>
+                <Button android:id="@+id/recognition_take_photo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="拍照"/>
+            </LinearLayout>
+            <Button android:id="@+id/recognition_crop" android:layout_width="match_parent" android:layout_height="48dp" android:text="裁剪 / 旋转图片" android:visibility="gone"/>
+            <LinearLayout android:id="@+id/recognition_import_progress" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:visibility="gone">
+                <ProgressBar android:layout_width="24dp" android:layout_height="24dp"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:text="正在保存图片…" android:textSize="13sp" android:textColor="@color/wardrobe_muted"/>
+            </LinearLayout>
+            <TextView android:id="@+id/recognition_import_error" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textColor="@color/wardrobe_primary" android:textSize="13sp" android:visibility="gone"/>
+            <TextView android:id="@+id/recognition_service_notice" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:padding="14dp" android:text="识图服务暂未接入，可先手动填写" android:textColor="@color/wardrobe_primary" android:textSize="14sp"/>
+            <LinearLayout android:id="@+id/recognition_form_card" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp" android:layout_marginTop="12dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="大类" android:labelFor="@id/recognition_category" android:textColor="@color/wardrobe_text" android:textSize="13sp"/>
+                <AutoCompleteTextView android:id="@+id/recognition_category" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:minHeight="48dp" android:hint="选择或填写；留空保留原信息" android:inputType="text" android:singleLine="true" android:importantForAutofill="no"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:id="@+id/recognition_dynasty_label" android:text="朝代" android:labelFor="@id/recognition_dynasty" android:textColor="@color/wardrobe_text" android:textSize="13sp"/>
+                <AutoCompleteTextView android:id="@+id/recognition_dynasty" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:minHeight="48dp" android:hint="可选，如唐制、宋制、明制" android:inputType="text" android:singleLine="true" android:importantForAutofill="no"/>
+                <TextView android:id="@+id/recognition_shape_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="款式" android:labelFor="@id/recognition_shape" android:textColor="@color/wardrobe_text" android:textSize="13sp"/>
+                <AutoCompleteTextView android:id="@+id/recognition_shape" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:minHeight="48dp" android:hint="选择或填写款式" android:inputType="text" android:singleLine="true" android:importantForAutofill="no"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="名称" android:labelFor="@id/recognition_name" android:textColor="@color/wardrobe_text" android:textSize="13sp"/>
+                <EditText android:id="@+id/recognition_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:minHeight="48dp" android:hint="给这件收藏起个名字" android:inputType="text" android:singleLine="true" android:importantForAutofill="no"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="颜色" android:labelFor="@id/recognition_color" android:textColor="@color/wardrobe_text" android:textSize="13sp"/>
+                <EditText android:id="@+id/recognition_color" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:minHeight="48dp" android:hint="可选，如粉色、米白" android:inputType="text" android:singleLine="true" android:importantForAutofill="no"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="收纳状态" android:labelFor="@id/recognition_status" android:textColor="@color/wardrobe_text" android:textSize="13sp"/>
+                <AutoCompleteTextView android:id="@+id/recognition_status" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:minHeight="48dp" android:hint="请选择；留空保留原状态" android:inputType="none" android:singleLine="true" android:importantForAutofill="no"/>
+                <Button android:id="@+id/recognition_clear" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end" android:text="清空重填"/>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="16dp" android:paddingVertical="10dp">
+        <Button android:id="@+id/recognition_confirm" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="使用这些信息，继续填写"/>
+    </LinearLayout>
+</LinearLayout>

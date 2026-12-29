@@ -1,0 +1,16 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/wardrobe_background">
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="48dp" android:paddingHorizontal="6dp" android:background="@android:color/white">
+        <com.google.android.material.button.MaterialButton android:id="@+id/editor_back" style="@style/WardrobeButton.Icon" android:layout_width="36dp" android:layout_height="48dp" android:layout_alignParentStart="true" android:text="" app:icon="@drawable/ic_back" app:iconSize="14dp" app:iconTint="#C9ADB9" app:backgroundTint="@android:color/transparent" android:contentDescription="返回"/>
+        <TextView android:id="@+id/editor_title" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_toEndOf="@id/editor_back" android:layout_toStartOf="@+id/editor_wardrobe" android:maxLines="1" android:ellipsize="end" android:gravity="start|center_vertical" android:text="添加单品" android:textColor="#65505B" android:textSize="14sp" android:fontFamily="sans-serif-medium"/>
+        <Button android:id="@+id/editor_wardrobe" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_alignParentEnd="true" android:minWidth="0dp" android:maxWidth="164dp" android:paddingHorizontal="10dp" android:text="添加到：选择衣柜" android:maxLines="1" android:ellipsize="end" android:textSize="11sp"/>
+    </RelativeLayout>
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#F8E8EE"/>
+    <ProgressBar android:id="@+id/editor_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="3dp" android:indeterminate="true" android:visibility="gone"/>
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true" android:clipToPadding="false">
+        <LinearLayout android:id="@+id/editor_fields" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="12dp" android:paddingVertical="8dp"/>
+    </ScrollView>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingHorizontal="16dp" android:paddingVertical="12dp" android:background="@color/wardrobe_surface" android:baselineAligned="false">
+        <com.google.android.material.button.MaterialButton android:id="@+id/editor_save_draft" style="@style/WardrobeButton.Secondary" android:layout_width="0dp" android:layout_height="wrap_content" android:minHeight="40dp" android:layout_weight="1" android:layout_marginEnd="8dp" android:singleLine="true" android:text="存为草稿"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/editor_save" style="@style/WardrobeButton" android:layout_width="0dp" android:layout_height="wrap_content" android:minHeight="40dp" android:layout_weight="1" android:singleLine="true" android:text="保存物品"/>
+    </LinearLayout>
+</LinearLayout>
